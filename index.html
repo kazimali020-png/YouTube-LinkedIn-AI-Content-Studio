@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube & LinkedIn AI Content Studio | UKS Academy Creator SaaS</title>
+    <meta name="description" content="Generate high-CTR YouTube titles, SEO descriptions, tags, video scripts, thumbnail hooks, and viral LinkedIn posts in English and Urdu with UKS Academy.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-urdu { font-family: 'Noto Sans Arabic', sans-serif; line-height: 1.9; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen flex flex-col">
+
+    <!-- ========================================================== -->
+    <!-- TOP SAAS HEADER                                            -->
+    <!-- ========================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <!-- UKS Academy Brand Identity -->
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="https://www.uksacademy.com" class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center font-extrabold shadow-xs shrink-0" title="UKS Academy Home">
+                    <i data-lucide="clapperboard" class="w-5 h-5"></i>
+                </a>
+                <div class="truncate">
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight truncate">UKS Academy</span>
+                        <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">Creator AI SaaS</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 truncate">YouTube SEO Pack, Video Script &amp; Viral LinkedIn Post Studio</p>
+                </div>
+            </div>
+
+            <!-- Plan Badge, API Key & Export Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openPlanModal()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition-all">
+                    <span id="plan-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span id="plan-text">Free Plan (4 AI Credits)</span>
+                </button>
+
+                <button type="button" onclick="openApiModal()" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600" title="Configure Google Gemini API Key">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                </button>
+
+                <button type="button" onclick="exportAllAsText()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Export Pack (.TXT)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Platform Switcher Sub-Bar -->
+        <div class="bg-slate-50 border-t border-slate-200 px-4 py-2">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 overflow-x-auto">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="switchPlatform('youtube')" id="plat-btn-youtube" class="px-3.5 py-1.5 rounded-lg bg-white text-rose-600 shadow-xs text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+                        <i data-lucide="youtube" class="w-4 h-4"></i>
+                        <span>1. YouTube SEO &amp; Script Studio</span>
+                    </button>
+                    <button type="button" onclick="switchPlatform('linkedin')" id="plat-btn-linkedin" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+                        <i data-lucide="linkedin" class="w-4 h-4"></i>
+                        <span>2. LinkedIn Viral Post &amp; Hook Studio</span>
+                    </button>
+                    <button type="button" onclick="switchPlatform('saved')" id="plat-btn-saved" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+                        <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                        <span>3. Saved Content Vault</span>
+                        <span id="saved-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700">0</span>
+                    </button>
+                </div>
+
+                <button type="button" onclick="saveCurrentPackToVault()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+                    + Save to Vault
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- MAIN SPLIT-SCREEN CREATOR WORKSPACE                        -->
+    <!-- ========================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- ====================================================== -->
+        <!-- LEFT PANEL: TOPIC BRIEF, AUDIENCE, TONE & AI CONTROLS  -->
+        <!-- ====================================================== -->
+        <div class="lg:col-span-5 space-y-5">
+
+            <!-- Generator Brief Card (Used for both YouTube & LinkedIn) -->
+            <div id="brief-card" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <span id="brief-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">YouTube Creator Engine</span>
+                        <h2 id="brief-heading" class="font-extrabold text-base text-slate-900 mt-1">Video Topic &amp; SEO Brief</h2>
+                    </div>
+                    <button type="button" onclick="loadSampleTopic()" class="text-xs font-bold text-indigo-600 hover:underline">Sample Topic</button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Core Topic / Video Idea / Post Subject *</label>
+                        <textarea id="inp-topic" rows="3" placeholder="e.g., How HR Managers in Dubai Screen 500 Resumes in 10 Minutes Using AI & Anti-Cheating Tests" class="w-full p-3 rounded-xl border border-slate-300 text-xs leading-relaxed focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Target Audience</label>
+                            <input type="text" id="inp-audience" value="HR Managers, Founders & Professionals" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Primary SEO Keyword</label>
+                            <input type="text" id="inp-keyword" value="AI recruitment tools" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Language</label>
+                            <select id="inp-lang" onchange="syncDirectionUI()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                <option value="English">English</option>
+                                <option value="Urdu (اردو)">Urdu (اردو)</option>
+                                <option value="Bilingual (English + Urdu)">English + Urdu</option>
+                                <option value="Arabic (العربية)">Arabic (العربية)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tone / Style</label>
+                            <select id="inp-tone" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                <option value="High-Retention & Actionable">High-Retention</option>
+                                <option value="Authority & Thought Leadership">Thought Leader</option>
+                                <option value="Storytelling & Relatable">Storytelling</option>
+                                <option value="Educational & Step-by-Step">Educational</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Format Length</label>
+                            <select id="inp-length" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                <option value="Short (60s Reel / Short Post)">Short (60s)</option>
+                                <option value="Medium (5–8 Min Video / Standard Post)" selected>Medium (5–8m)</option>
+                                <option value="Deep-Dive (12+ Min Tutorial / Carousel)">Deep-Dive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Call-To-Action (Website / Offer Link)</label>
+                        <input type="text" id="inp-cta" value="Try our free assessment & career tools at www.uksacademy.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+
+                    <button type="button" id="btn-generate-content" onclick="generateCreatorContent()" class="w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span id="btn-gen-label">Generate Complete YouTube SEO &amp; Script Pack</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Real-Time SEO & Readability Analyzer Card -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
+                        <span>Live Engagement &amp; SEO Score</span>
+                    </h3>
+                    <span id="seo-score-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">92 / 100</span>
+                </div>
+                <ul id="seo-audit-list" class="space-y-1.5 text-xs text-slate-600">
+                    <!-- Populated dynamically -->
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- RIGHT PANEL: GENERATED OUTPUTS + LIVE LINKEDIN PREVIEW -->
+        <!-- ====================================================== -->
+        <div class="lg:col-span-7 space-y-5">
+
+            <!-- OUTPUT VIEW 1: YOUTUBE SEO & SCRIPT STUDIO -->
+            <div id="output-youtube" class="space-y-5">
+                <!-- 1. High-CTR Video Titles + Thumbnail Text Ideas -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                            <i data-lucide="flame" class="w-4 h-4 text-rose-600"></i>
+                            <span>High-CTR YouTube Titles &amp; Thumbnail Hooks</span>
+                        </h3>
+                        <button type="button" onclick="copyElementText('yt-titles-box')" class="text-xs font-bold text-rose-600 hover:underline">Copy All</button>
+                    </div>
+
+                    <div id="yt-titles-box" class="space-y-2 text-xs">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1.5">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Thumbnail Visual &amp; Bold Text Concept</span>
+                        <p id="yt-thumbnail-idea" class="text-xs text-slate-200 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- 2. SEO Description & Tags -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                            <i data-lucide="search-check" class="w-4 h-4 text-indigo-600"></i>
+                            <span>SEO Video Description &amp; Timestamps</span>
+                        </h3>
+                        <button type="button" onclick="copyTextarea('yt-desc-area')" class="text-xs font-bold text-indigo-600 hover:underline">Copy Description</button>
+                    </div>
+                    <textarea id="yt-desc-area" rows="7" oninput="runContentAudit()" class="w-full p-3.5 rounded-xl border border-slate-300 text-xs leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-slate-700">YouTube Search Tags (Comma-Separated)</label>
+                            <button type="button" onclick="copyTextarea('yt-tags-area')" class="text-[11px] font-bold text-indigo-600 hover:underline">Copy Tags</button>
+                        </div>
+                        <textarea id="yt-tags-area" rows="2" oninput="runContentAudit()" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono text-slate-700"></textarea>
+                    </div>
+                </div>
+
+                <!-- 3. Retention-Engineered Video Script -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                            <i data-lucide="scroll-text" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Full Video Script (Hook • Body • CTA)</span>
+                        </h3>
+                        <button type="button" onclick="copyTextarea('yt-script-area')" class="text-xs font-bold text-emerald-700 hover:underline">Copy Script</button>
+                    </div>
+                    <textarea id="yt-script-area" rows="11" oninput="runContentAudit()" class="w-full p-3.5 rounded-xl border border-slate-300 text-xs leading-relaxed focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                </div>
+            </div>
+
+            <!-- OUTPUT VIEW 2: LINKEDIN VIRAL POST & LIVE FEED PREVIEW -->
+            <div id="output-linkedin" class="hidden space-y-5">
+                <!-- Editable Post & Hook Variants -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-sky-600"></i>
+                            <span>Scroll-Stopping LinkedIn Hooks (Click to Swap)</span>
+                        </h3>
+                        <button type="button" onclick="copyTextarea('li-post-area')" class="px-3 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold">Copy Post</button>
+                    </div>
+
+                    <div id="li-hooks-box" class="space-y-2 text-xs">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-slate-700">Editable LinkedIn Post Body</label>
+                            <span id="li-char-counter" class="text-[11px] font-bold text-slate-400">0 / 3,000 chars</span>
+                        </div>
+                        <textarea id="li-post-area" rows="10" oninput="updateLinkedInPreview()" class="w-full p-3.5 rounded-xl border border-slate-300 text-xs leading-relaxed focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Realistic Live LinkedIn Feed Card Preview -->
+                <div class="bg-white rounded-2xl border border-slate-300 shadow-sm p-5 space-y-3 max-w-xl mx-auto">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm">
+                            UKS
+                        </div>
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-900">UKS Academy • Thought Leadership</p>
+                            <p class="text-[11px] text-slate-500">Helping HR Teams &amp; Educators Scale Smarter • 1m • 🌐</p>
+                        </div>
+                    </div>
+
+                    <div id="li-live-feed-text" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed pt-1">
+                        <!-- Synced live -->
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
+                        <span>👍 Like</span>
+                        <span>💬 Comment</span>
+                        <span>🔁 Repost</span>
+                        <span>📤 Send</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OUTPUT VIEW 3: SAVED CONTENT VAULT -->
+            <div id="output-saved" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h3 class="font-extrabold text-base text-slate-900">Saved YouTube &amp; LinkedIn Content Vault</h3>
+                    <p class="text-xs text-slate-500">Reload, copy, or export any previously generated video script or LinkedIn post pack.</p>
+                </div>
+                <div id="vault-list-box" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 1: REAL GEMINI API KEY SETUP                         -->
+    <!-- ========================================================== -->
+    <div id="modal-api" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-base text-slate-900">Configure Google Gemini AI Key</h3>
+                <button type="button" onclick="closeApiModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Connect your free Google AI Studio key (<code class="bg-slate-100 px-1 rounded">gemini-3-flash-preview</code>) to generate real-time YouTube SEO packs, scripts, and viral LinkedIn posts in English, Urdu, or Arabic.
+            </p>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
+                <input type="password" id="inp-api-key" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeApiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Cancel</button>
+                <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 2: FREEMIUM / PRO CREATOR SUITE                      -->
+    <!-- ========================================================== -->
+    <div id="modal-plan" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">UKS Academy Creator SaaS</span>
+                    <h3 class="font-extrabold text-lg text-slate-900">Upgrade to Creator Pro Unlimited</h3>
+                </div>
+                <button type="button" onclick="closePlanModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-4 rounded-2xl border border-slate-200 space-y-2">
+                    <span class="font-extrabold text-slate-900 block">Free Starter</span>
+                    <p class="text-xl font-extrabold">$0 <span class="text-[11px] font-normal text-slate-500">/ forever</span></p>
+                    <ul class="text-slate-600 space-y-1 pt-2">
+                        <li>✓ YouTube SEO &amp; Script Studio</li>
+                        <li>✓ LinkedIn Feed Simulator</li>
+                        <li>✓ 4 Free AI Content Packs</li>
+                        <li>✓ .TXT Export &amp; SEO Audit</li>
+                    </ul>
+                </div>
+                <div class="p-4 rounded-2xl border-2 border-rose-600 bg-rose-50/40 space-y-2">
+                    <span class="font-extrabold text-rose-700 block">Creator Pro Unlimited</span>
+                    <p class="text-xl font-extrabold text-slate-900">$14 <span class="text-[11px] font-normal text-slate-500">/ month</span></p>
+                    <ul class="text-slate-700 space-y-1 pt-2">
+                        <li>✓ Unlimited AI Scripts &amp; Posts</li>
+                        <li>✓ English, Urdu &amp; Arabic Packs</li>
+                        <li>✓ Unlimited Content Vault</li>
+                        <li>✓ Priority Support &amp; Updates</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                <label class="block text-[11px] font-bold text-slate-700">Activate UKS Creator Pro License Key:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="inp-pro-key" placeholder="Enter key (e.g., UKS-CREATOR-2026)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono uppercase">
+                    <button type="button" onclick="activateCreatorPro()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Activate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4 text-rose-400"></i>
+            <span id="toast-msg">Done</span>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // ==========================================================
+        // 1. STATE & STORAGE MANAGEMENT
+        // ==========================================================
+        const STORAGE_KEY = 'uks_creator_studio_v1';
+        const FREE_AI_LIMIT = 4;
+
+        let appState = {
+            plan: 'free',
+            creditsUsed: 0,
+            apiKey: '',
+            activePlatform: 'youtube', // 'youtube' | 'linkedin' | 'saved'
+            topic: 'How HR Managers in Dubai Screen 500 Resumes in 10 Minutes Using AI & Anti-Cheating Tests',
+            audience: 'HR Managers, Founders & Professionals',
+            keyword: 'AI recruitment tools',
+            language: 'English',
+            tone: 'High-Retention & Actionable',
+            length: 'Medium (5–8 Min Video / Standard Post)',
+            cta: 'Try our free assessment & career tools at www.uksacademy.com',
+            youtubePack: {
+                titles: [
+                    'How Dubai HR Managers Screen 500 Candidates in 10 Minutes (AI Recruitment Workflow)',
+                    'Stop Hiring From Fake Resumes! Use This Anti-Cheating Skill Test System',
+                    'Top AI Recruitment Tools Every HR Manager Needs in 2026 (Step-by-Step)'
+                ],
+                thumbnailIdea: 'Split screen: Left side shows a stressed recruiter buried in paper CVs (red tint); Right side shows a clean dashboard with "98% VERIFIED MATCH" badge and bold 3-word text: "HIRE 10X FASTER".',
+                description: 'Screening hundreds of resumes manually wastes hours every week—and CVs rarely prove real job skills.\n\nIn this video, we break down the exact 3-step AI recruitment tools workflow used by modern HR teams in Dubai and worldwide to shortlist top talent in minutes.\n\n⏱️ Timestamps:\n00:00 Why Traditional Resume Screening Fails\n01:35 Step 1: Automated Keyword & ATS Filtering\n03:40 Step 2: Scenario-Based Anti-Cheating Skill Tests\n06:10 Step 3: Instant Candidate Scorecards\n\n🚀 Try our free assessment & career tools at www.uksacademy.com\n\n#AIRecruitmentTools #HRTech #HiringTips #DubaiJobs #TalentAcquisition',
+                tags: 'AI recruitment tools, HR hiring workflow, Dubai HR manager tips, anti cheating online test, candidate screening software, ATS resume checker, UKS Academy',
+                script: '[0:00 - 0:25 | HOOK]\nIf you post a job opening today, you will get 400 resumes by tomorrow morning—and half of them were written by AI. So how do top HR managers find the real 5% who can actually do the job? Let me show you.\n\n[0:25 - 2:30 | POINT 1: STOP GUESSING FROM CVS]\nA resume tells you what someone claims they did. A 10-minute scenario test shows you how they solve real problems under a timer.\n\n[2:30 - 5:00 | POINT 2: ANTI-CHEATING PROCTORING]\nWhen candidates know tab-switching is logged automatically, unqualified applicants filter themselves out immediately.\n\n[5:00 - 6:00 | CALL TO ACTION]\nWant to launch your own branded skill assessment or check your resume ATS score? Visit www.uksacademy.com right now—link in the description!'
+            },
+            linkedinPack: {
+                hooks: [
+                    'We reviewed 500+ resumes last month. 78% looked identical—until we added a 10-minute skill test.',
+                    'Unpopular HR opinion: Resumes are broken. Practical skill assessments are the new unfair advantage.',
+                    'How to cut your candidate screening time by 80% without missing top talent (3-step playbook):'
+                ],
+                postBody: 'We reviewed 500+ resumes last month. 78% looked identical—until we added a 10-minute skill test.\n\nHere is what happens when you rely only on CVs:\n❌ Great talkers pass interviews but struggle on day one\n❌ Quiet high-performers get overlooked\n❌ Hiring managers burn 15+ hours every week\n\nHere is the 3-step workflow smart teams are switching to:\n1️⃣ Run an automated ATS & role-fit check first\n2️⃣ Send a 10-minute scenario assessment with tab-switch proctoring\n3️⃣ Interview only the top 10% backed by verified scorecards\n\nResult? Faster offers, zero guesswork, and higher retention.\n\nTry our free assessment & career tools at www.uksacademy.com\n\n#HumanResources #Recruitment #Hiring #HRTech #Leadership #FutureOfWork'
+            },
+            savedVault: []
+        };
+
+        function showToast(msg) {
+            const box = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => box.classList.add('translate-y-20', 'opacity-0'), 3200);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Storage quota warning');
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.warn('State fallback');
+            }
+            populateAllFields();
+            updatePlanBadge();
+            renderYouTubePack();
+            renderLinkedInPack();
+            renderVaultList();
+            runContentAudit();
+        }
+
+        // ==========================================================
+        // 2. UI POPULATION & LIVE PREVIEW RENDERERS
+        // ==========================================================
+        function populateAllFields() {
+            document.getElementById('inp-topic').value = appState.topic;
+            document.getElementById('inp-audience').value = appState.audience;
+            document.getElementById('inp-keyword').value = appState.keyword;
+            document.getElementById('inp-lang').value = appState.language;
+            document.getElementById('inp-tone').value = appState.tone;
+            document.getElementById('inp-length').value = appState.length;
+            document.getElementById('inp-cta').value = appState.cta;
+            document.getElementById('inp-api-key').value = appState.apiKey || '';
+
+            document.getElementById('yt-desc-area').value = appState.youtubePack.description;
+            document.getElementById('yt-tags-area').value = appState.youtubePack.tags;
+            document.getElementById('yt-script-area').value = appState.youtubePack.script;
+            document.getElementById('li-post-area').value = appState.linkedinPack.postBody;
+
+            syncDirectionUI();
+        }
+
+        function syncDirectionUI() {
+            const lang = document.getElementById('inp-lang').value;
+            const isRtl = lang.includes('Urdu') || lang.includes('Arabic');
+            ['yt-desc-area', 'yt-script-area', 'li-post-area'].forEach(id => {
+                const el = document.getElementById(id);
+                if (isRtl) {
+                    el.classList.add('font-urdu');
+                } else {
+                    el.classList.remove('font-urdu');
+                }
+            });
+            const feedEl = document.getElementById('li-live-feed-text');
+            if (isRtl) {
+                feedEl.classList.add('font-urdu');
+            } else {
+                feedEl.classList.remove('font-urdu');
+            }
+        }
+
+        function renderYouTubePack() {
+            const yt = appState.youtubePack;
+            const titlesBox = document.getElementById('yt-titles-box');
+            titlesBox.innerHTML = yt.titles.map((title, idx) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                    <span class="font-bold text-slate-900">${idx + 1}. ${escapeHtml(title)}</span>
+                    <button type="button" onclick="copyPlainString(${JSON.stringify(title)})" class="text-[11px] font-bold text-rose-600 shrink-0 hover:underline">Copy</button>
+                </div>
+            `).join('');
+
+            document.getElementById('yt-thumbnail-idea').textContent = yt.thumbnailIdea;
+            document.getElementById('yt-desc-area').value = yt.description;
+            document.getElementById('yt-tags-area').value = yt.tags;
+            document.getElementById('yt-script-area').value = yt.script;
+        }
+
+        function renderLinkedInPack() {
+            const li = appState.linkedinPack;
+            const hooksBox = document.getElementById('li-hooks-box');
+            hooksBox.innerHTML = li.hooks.map((hook, idx) => `
+                <button type="button" onclick="applyLinkedInHook(${idx})" class="w-full text-left p-2.5 rounded-xl bg-sky-50/70 hover:bg-sky-100 border border-sky-200 text-slate-800 font-semibold transition-all">
+                    <span class="text-[10px] font-extrabold text-sky-700 uppercase mr-1.5">Hook #${idx + 1}:</span>${escapeHtml(hook)}
+                </button>
+            `).join('');
+
+            document.getElementById('li-post-area').value = li.postBody;
+            updateLinkedInPreview();
+        }
+
+        function applyLinkedInHook(idx) {
+            const selectedHook = appState.linkedinPack.hooks[idx];
+            const area = document.getElementById('li-post-area');
+            const lines = area.value.split('\n');
+            lines[0] = selectedHook;
+            area.value = lines.join('\n');
+            updateLinkedInPreview();
+            showToast(`Applied Hook #${idx + 1} to post!`);
+        }
+
+        function updateLinkedInPreview() {
+            const text = document.getElementById('li-post-area').value;
+            appState.linkedinPack.postBody = text;
+            document.getElementById('li-live-feed-text').textContent = text;
+            document.getElementById('li-char-counter').textContent = `${text.length} / 3,000 chars`;
+            saveState();
+            runContentAudit();
+        }
+
+        // ==========================================================
+        // 3. REAL-TIME SEO & ENGAGEMENT AUDITOR
+        // ==========================================================
+        function runContentAudit() {
+            const kw = (document.getElementById('inp-keyword').value || '').trim().toLowerCase();
+            const isYT = appState.activePlatform !== 'linkedin';
+            const bodyText = isYT
+                ? `${appState.youtubePack.titles.join(' ')} ${document.getElementById('yt-desc-area').value} ${document.getElementById('yt-tags-area').value}`
+                : document.getElementById('li-post-area').value;
+
+            const lowerBody = bodyText.toLowerCase();
+            const checks = [
+                { ok: kw.length > 0 && lowerBody.includes(kw), label: `Target keyword "${kw || 'keyword'}" present in copy` },
+                { ok: /#\w+/.test(bodyText), label: 'Searchable hashtags included for reach' },
+                { ok: /http|www\.|\.com/.test(lowerBody), label: 'Clear Call-To-Action (CTA) link included' },
+                { ok: bodyText.length >= 250, label: 'Optimal content depth (250+ characters)' },
+                { ok: /\d+/.test(bodyText), label: 'Specific numbers/metrics used for higher CTR' }
+            ];
+
+            const score = checks.reduce((s, c) => s + (c.ok ? 20 : 8), 0);
+            const finalScore = Math.min(100, score);
+
+            const badge = document.getElementById('seo-score-badge');
+            badge.textContent = `${finalScore} / 100`;
+            badge.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                finalScore >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+            }`;
+
+            document.getElementById('seo-audit-list').innerHTML = checks.map(c => `
+                <li class="flex items-center gap-2 ${c.ok ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">
+                    <span>${c.ok ? '✓' : '○'}</span>
+                    <span>${c.label}</span>
+                </li>
+            `).join('');
+        }
+
+        // ==========================================================
+        // 4. REAL GOOGLE GEMINI AI CONTENT GENERATION
+        // ==========================================================
+        function canUseAICredit() {
+            if (appState.plan === 'pro') return true;
+            if (appState.creditsUsed < FREE_AI_LIMIT) {
+                appState.creditsUsed++;
+                saveState();
+                updatePlanBadge();
+                return true;
+            }
+            openPlanModal();
+            showToast('Free AI credit limit reached (4/4). Upgrade to Creator Pro.');
+            return false;
+        }
+
+        async function generateCreatorContent() {
+            const topic = document.getElementById('inp-topic').value.trim();
+            if (!topic) {
+                showToast('Please enter a video topic or LinkedIn post idea first.');
+                return;
+            }
+            if (!canUseAICredit()) return;
+
+            appState.topic = topic;
+            appState.audience = document.getElementById('inp-audience').value.trim();
+            appState.keyword = document.getElementById('inp-keyword').value.trim();
+            appState.language = document.getElementById('inp-lang').value;
+            appState.tone = document.getElementById('inp-tone').value;
+            appState.length = document.getElementById('inp-length').value;
+            appState.cta = document.getElementById('inp-cta').value.trim();
+            saveState();
+
+            const btn = document.getElementById('btn-generate-content');
+            const label = document.getElementById('btn-gen-label');
+            btn.disabled = true;
+            label.textContent = 'Generating YouTube + LinkedIn Pack with AI...';
+
+            const prompt = `You are a world-class YouTube SEO strategist and LinkedIn viral ghostwriter.
+Generate BOTH a complete YouTube SEO & Script pack AND a LinkedIn viral post pack in ${appState.language}.
+Topic: "${appState.topic}"
+Target Audience: "${appState.audience}"
+Primary SEO Keyword: "${appState.keyword}"
+Tone: "${appState.tone}"
+Format Length: "${appState.length}"
+Call To Action: "${appState.cta}"
+
+Return strictly valid JSON matching the schema.`;
+
+            const apiKey = appState.apiKey || "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            youtubeTitles: { type: 'ARRAY', items: { type: 'STRING' } },
+                            thumbnailIdea: { type: 'STRING' },
+                            youtubeDescription: { type: 'STRING' },
+                            youtubeTags: { type: 'STRING' },
+                            youtubeScript: { type: 'STRING' },
+                            linkedinHooks: { type: 'ARRAY', items: { type: 'STRING' } },
+                            linkedinPost: { type: 'STRING' }
+                        },
+                        required: ['youtubeTitles', 'thumbnailIdea', 'youtubeDescription', 'youtubeTags', 'youtubeScript', 'linkedinHooks', 'linkedinPost']
+                    }
+                }
+            };
+
+            try {
+                let data = null;
+                let delay = 1000;
+                for (let i = 0; i < 3; i++) {
+                    try {
+                        const res = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        data = await res.json();
+                        break;
+                    } catch (err) {
+                        if (i === 2) throw err;
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    }
+                }
+
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error('Empty response');
+                const parsed = JSON.parse(rawText);
+
+                appState.youtubePack = {
+                    titles: parsed.youtubeTitles || appState.youtubePack.titles,
+                    thumbnailIdea: parsed.thumbnailIdea || '',
+                    description: parsed.youtubeDescription || '',
+                    tags: parsed.youtubeTags || '',
+                    script: parsed.youtubeScript || ''
+                };
+                appState.linkedinPack = {
+                    hooks: parsed.linkedinHooks || appState.linkedinPack.hooks,
+                    postBody: parsed.linkedinPost || ''
+                };
+
+                saveState();
+                syncDirectionUI();
+                renderYouTubePack();
+                renderLinkedInPack();
+                runContentAudit();
+                showToast('Generated fresh YouTube & LinkedIn AI Pack!');
+            } catch (err) {
+                openApiModal();
+                showToast('Enter your free Google Gemini API key to run live AI generation.');
+            } finally {
+                btn.disabled = false;
+                label.textContent = appState.activePlatform === 'linkedin'
+                    ? 'Generate Viral LinkedIn Post & Hooks'
+                    : 'Generate Complete YouTube SEO & Script Pack';
+            }
+        }
+
+        // ==========================================================
+        // 5. VAULT, EXPORT & CLIPBOARD UTILITIES
+        // ==========================================================
+        function saveCurrentPackToVault() {
+            appState.savedVault.unshift({
+                id: 'pack_' + Date.now(),
+                topic: appState.topic,
+                language: appState.language,
+                savedAt: new Date().toLocaleDateString(),
+                youtubePack: JSON.parse(JSON.stringify(appState.youtubePack)),
+                linkedinPack: JSON.parse(JSON.stringify(appState.linkedinPack))
+            });
+            saveState();
+            renderVaultList();
+            showToast('Saved Content Pack to Vault!');
+        }
+
+        function renderVaultList() {
+            document.getElementById('saved-count-badge').textContent = appState.savedVault.length;
+            const box = document.getElementById('vault-list-box');
+            if (appState.savedVault.length === 0) {
+                box.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No saved packs yet. Click "+ Save to Vault" in the top bar to archive any script or LinkedIn post.</p>`;
+                return;
+            }
+            box.innerHTML = appState.savedVault.map((item, idx) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${escapeHtml(item.language)}</span>
+                        <span class="text-[11px] text-slate-400">${escapeHtml(item.savedAt)}</span>
+                    </div>
+                    <p class="text-xs font-extrabold text-slate-900">${escapeHtml(item.topic)}</p>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" onclick="loadVaultPack(${idx})" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Load in Studio</button>
+                        <button type="button" onclick="deleteVaultPack(${idx})" class="ml-auto text-rose-500 text-xs font-bold">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadVaultPack(idx) {
+            const pack = appState.savedVault[idx];
+            appState.topic = pack.topic;
+            appState.language = pack.language;
+            appState.youtubePack = JSON.parse(JSON.stringify(pack.youtubePack));
+            appState.linkedinPack = JSON.parse(JSON.stringify(pack.linkedinPack));
+            populateAllFields();
+            renderYouTubePack();
+            renderLinkedInPack();
+            switchPlatform('youtube');
+            showToast('Loaded pack from Vault!');
+        }
+
+        function deleteVaultPack(idx) {
+            appState.savedVault.splice(idx, 1);
+            saveState();
+            renderVaultList();
+        }
+
+        function exportAllAsText() {
+            const yt = appState.youtubePack;
+            const li = appState.linkedinPack;
+            const content = `========================================
+UKS ACADEMY — YOUTUBE & LINKEDIN AI PACK
+Topic: ${appState.topic}
+Language: ${appState.language}
+========================================
+
+[1] YOUTUBE HIGH-CTR TITLES
+${yt.titles.map((t, i) => `${i + 1}. ${t}`).join('\n')}
+
+[2] THUMBNAIL CONCEPT
+${yt.thumbnailIdea}
+
+[3] YOUTUBE SEO DESCRIPTION
+${yt.description}
+
+[4] YOUTUBE TAGS
+${yt.tags}
+
+[5] YOUTUBE VIDEO SCRIPT
+${yt.script}
+
+========================================
+[6] LINKEDIN VIRAL POST
+========================================
+${li.postBody}
+`;
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'uks_creator_content_pack.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Exported complete content pack (.TXT)!');
+        }
+
+        function copyTextarea(id) {
+            const el = document.getElementById(id);
+            el.select();
+            document.execCommand('copy');
+            showToast('Copied to clipboard!');
+        }
+
+        function copyElementText(id) {
+            const text = document.getElementById(id).innerText;
+            copyPlainString(text);
+        }
+
+        function copyPlainString(str) {
+            const temp = document.createElement('textarea');
+            temp.value = str;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Copied to clipboard!');
+        }
+
+        // ==========================================================
+        // 6. TABS, MODALS & PLAN CONTROLS
+        // ==========================================================
+        function switchPlatform(plat) {
+            appState.activePlatform = plat;
+            ['youtube', 'linkedin', 'saved'].forEach(p => {
+                document.getElementById(`output-${p}`).classList.add('hidden');
+                document.getElementById(`plat-btn-${p}`).className = 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap';
+            });
+            document.getElementById(`output-${plat}`).classList.remove('hidden');
+
+            const activeBtn = document.getElementById(`plat-btn-${plat}`);
+            if (plat === 'linkedin') {
+                activeBtn.className = 'px-3.5 py-1.5 rounded-lg bg-white text-sky-600 shadow-xs text-xs font-bold flex items-center gap-1.5 whitespace-nowrap';
+                document.getElementById('brief-badge').textContent = 'LinkedIn Thought-Leadership Engine';
+                document.getElementById('brief-badge').className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700';
+                document.getElementById('brief-heading').textContent = 'Viral Post & Hook Brief';
+                document.getElementById('btn-gen-label').textContent = 'Generate Viral LinkedIn Post & Hooks';
+                document.getElementById('btn-generate-content').className = 'w-full py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2';
+            } else {
+                activeBtn.className = 'px-3.5 py-1.5 rounded-lg bg-white text-rose-600 shadow-xs text-xs font-bold flex items-center gap-1.5 whitespace-nowrap';
+                document.getElementById('brief-badge').textContent = 'YouTube Creator Engine';
+                document.getElementById('brief-badge').className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700';
+                document.getElementById('brief-heading').textContent = 'Video Topic & SEO Brief';
+                document.getElementById('btn-gen-label').textContent = 'Generate Complete YouTube SEO & Script Pack';
+                document.getElementById('btn-generate-content').className = 'w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2';
+            }
+            runContentAudit();
+        }
+
+        function updatePlanBadge() {
+            const dot = document.getElementById('plan-dot');
+            const text = document.getElementById('plan-text');
+            if (appState.plan === 'pro') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-600';
+                text.textContent = 'Creator Pro (Unlimited)';
+            } else {
+                const left = Math.max(0, FREE_AI_LIMIT - appState.creditsUsed);
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                text.textContent = `Free Plan (${left} AI Credits)`;
+            }
+        }
+
+        function openApiModal() {
+            document.getElementById('modal-api').classList.remove('hidden');
+        }
+        function closeApiModal() {
+            document.getElementById('modal-api').classList.add('hidden');
+        }
+        function saveApiKey() {
+            appState.apiKey = document.getElementById('inp-api-key').value.trim();
+            saveState();
+            closeApiModal();
+            showToast('Gemini API key saved!');
+        }
+
+        function openPlanModal() {
+            document.getElementById('modal-plan').classList.remove('hidden');
+        }
+        function closePlanModal() {
+            document.getElementById('modal-plan').classList.add('hidden');
+        }
+        function activateCreatorPro() {
+            const key = document.getElementById('inp-pro-key').value.trim().toUpperCase();
+            if (key.startsWith('UKS-') && key.length >= 8) {
+                appState.plan = 'pro';
+                saveState();
+                updatePlanBadge();
+                closePlanModal();
+                showToast('UKS Creator Pro Unlimited unlocked!');
+            } else {
+                showToast('Enter a valid UKS-XXXX-XXXX license key.');
+            }
+        }
+
+        function loadSampleTopic() {
+            document.getElementById('inp-topic').value = '5 Study Habits That Helped Top Students Score 95%+ in Board Exams Without Burning Out';
+            document.getElementById('inp-audience').value = 'High School & University Students, Parents';
+            document.getElementById('inp-keyword').value = 'exam preparation tips';
+            showToast('Loaded sample topic!');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.onload = function () {
+            loadState();
+        };
+    </script>
+</body>
+</html>
